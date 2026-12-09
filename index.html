@@ -112,6 +112,7 @@ var curCat = (CATALOG.categories[0] && CATALOG.categories[0].key) || "all";
 var curProd = null;
 
 function s(k) { return S[lang][k]; }
+function esc(x) { return String(x == null ? "" : x).replace(/[&<>"']/g, function(c) { return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]; }); }
 function catLabel(c) { return lang === "ru" ? c.ru : c.en; }
 
 function renderCats() {
@@ -140,8 +141,8 @@ function renderGrid() {
     var d = document.createElement("div");
     d.className = "prod";
     d.innerHTML =
-      '<div class="ico"><img src="' + (p.icon || "") + '" alt="" onerror="this.style.display=\'none\'"></div>' +
-      '<div class="name">' + p.title + "</div>" +
+      '<div class="ico"><img src="' + esc(p.icon || "") + '" alt="" onerror="this.style.display=\'none\'"></div>' +
+      '<div class="name">' + esc(p.title) + "</div>" +
       '<div class="price">' + s("from") + " $" + p.min_price.toFixed(2) + "</div>";
     d.onclick = function() { openProduct(p); };
     el.appendChild(d);
@@ -163,8 +164,8 @@ function openProduct(p) {
   var head = document.createElement("div");
   head.className = "dhead";
   head.innerHTML =
-    '<div class="ico"><img src="' + (p.icon || "") + '" onerror="this.style.display=\'none\'"></div>' +
-    '<div><div class="nm">' + p.title + "</div>" +
+    '<div class="ico"><img src="' + esc(p.icon || "") + '" onerror="this.style.display=\'none\'"></div>' +
+    '<div><div class="nm">' + esc(p.title) + "</div>" +
     '<div class="sub">' + s("choose") + "</div></div>";
   det.appendChild(head);
 
@@ -173,8 +174,8 @@ function openProduct(p) {
     row.className = "var";
     var warr = (lang === "ru" ? v.warr_ru : v.warr_en) || "";
     row.innerHTML =
-      '<div><div class="vtitle">' + v.title + "</div>" +
-      '<div class="warr">🛡 ' + warr + "</div></div>" +
+      '<div><div class="vtitle">' + esc(v.title) + "</div>" +
+      '<div class="warr">🛡 ' + esc(warr) + "</div></div>" +
       '<div class="vprice">$' + v.price.toFixed(2) + "</div>";
     row.onclick = function() { choose(v); };
     det.appendChild(row);
