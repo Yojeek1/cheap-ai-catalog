@@ -36,6 +36,7 @@
   #cats {
     display: flex; gap: 8px; overflow-x: auto; padding: 4px 14px 12px;
     scrollbar-width: none; -ms-overflow-style: none;
+    cursor: grab; user-select: none; -webkit-user-select: none;
   }
   #cats::-webkit-scrollbar { display: none; }
   .chip {
@@ -117,15 +118,45 @@ function catLabel(c) { return lang === "ru" ? c.ru : c.en; }
 
 function renderCats() {
   var el = document.getElementById("cats");
+  var keep = el.scrollLeft;   // перерисовка (смена языка) не сбрасывает прокрутку ленты
   el.innerHTML = "";
   CATALOG.categories.forEach(function(c) {
     var b = document.createElement("div");
     b.className = "chip" + (c.key === curCat ? " active" : "");
     b.textContent = catLabel(c);
-    b.onclick = function() { curCat = c.key; curProd = null; renderCats(); renderGrid(); };
+    b.onclick = function() {
+      if (catDragged) return;
+      curCat = c.key; curProd = null;
+      Array.prototype.forEach.call(el.children, function(x) { x.classList.toggle("active", x === b); });
+      b.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
+      renderGrid();
+    };
     el.appendChild(b);
   });
+  el.scrollLeft = keep;
 }
+
+// лента категорий на компьютере: колесо мыши и перетаскивание (на телефоне — обычный свайп)
+var catDragged = false;
+(function() {
+  var el = document.getElementById("cats"), startX = 0, startLeft = 0, down = false;
+  el.addEventListener("wheel", function(e) {
+    if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { el.scrollLeft += e.deltaY; e.preventDefault(); }
+  }, { passive: false });
+  el.addEventListener("mousedown", function(e) {
+    down = true; catDragged = false; startX = e.clientX; startLeft = el.scrollLeft;
+  });
+  window.addEventListener("mousemove", function(e) {
+    if (!down) return;
+    var dx = e.clientX - startX;
+    if (Math.abs(dx) > 5) catDragged = true;
+    if (catDragged) el.scrollLeft = startLeft - dx;
+  });
+  window.addEventListener("mouseup", function() {
+    down = false;
+    setTimeout(function() { catDragged = false; }, 0);   // клик после перетаскивания не выбирает категорию
+  });
+})();
 
 function renderGrid() {
   document.getElementById("detail").classList.add("hidden");
